@@ -15,7 +15,7 @@ class MachineWithInitializedAliasedAttributeTest < BaseTestCase
 
     record = model.new(custom_status: 'started')
 
-    refute record.state?(:parked)
+    assert_not record.state?(:parked)
     assert record.state?(:started)
   end
 
@@ -39,6 +39,6 @@ class MachineWithInitializedAliasedAttributeTest < BaseTestCase
     record = model.new(custom_status: 'started')
 
     assert record.state?(:parked)
-    refute record.state?(:started)
+    assert_not record.state?(:started)
   end
 end

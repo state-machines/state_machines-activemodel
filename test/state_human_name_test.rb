@@ -47,7 +47,7 @@ class StateHumanNameTest < BaseTestCase
 
     # State without custom human_name gets default behavior (which might not use translations in this test setup)
     # The key test is that custom human names are preserved, not overwritten
-    refute_equal 'Custom Pending Name', machine.states[:approved].human_name(@model)
+    assert_not_equal 'Custom Pending Name', machine.states[:approved].human_name(@model)
   end
 
   def test_should_allow_custom_human_name_as_string
