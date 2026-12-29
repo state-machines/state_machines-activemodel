@@ -12,14 +12,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ruby-version: ['4.0']
+        ruby-version: ['4.0', '4.1']
         gemfiles:
           - gemfiles/active_model_8.1.gemfile
-        include:
-          - ruby-version: '4.0'
-            gemfiles: gemfiles/active_model_edge.gemfile
-            experimental: true
-    continue-on-error: ${{ matrix.experimental == true }}
+          - gemfiles/active_model_edge.gemfile
+    continue-on-error: ${{ endsWith(matrix.gemfiles, '_edge.gemfile') }}
     env:
       BUNDLE_GEMFILE: ${{ github.workspace }}/${{ matrix.gemfiles }}
     steps:
