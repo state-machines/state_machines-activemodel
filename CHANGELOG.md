@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.307.0](https://github.com/state-machines/state_machines-activemodel/compare/state_machines-activemodel/v0.300.0...state_machines-activemodel/v0.307.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* pass all arguments to the superclass's initializer ([#62](https://github.com/state-machines/state_machines-activemodel/issues/62)) ([037df03](https://github.com/state-machines/state_machines-activemodel/commit/037df0359bd8a00544d1c9386629a3bb23ecacd1))
+
+
+### Miscellaneous Chores
+
+* drop the leftover release-as and align the version with the core ([471679b](https://github.com/state-machines/state_machines-activemodel/commit/471679b3c78887d435a9fbf0f6f1a4d3b4f5867b))
+
 ## [0.300.0](https://github.com/state-machines/state_machines-activemodel/compare/state_machines-activemodel/v0.200.0...state_machines-activemodel/v0.300.0) (2026-11-15)
 
 
