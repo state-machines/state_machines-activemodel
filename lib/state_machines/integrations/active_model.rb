@@ -360,16 +360,13 @@ module StateMachines
             attrs = positional ? args.first : kwargs
 
             if self.class.respond_to?(:attribute_aliases)
-              attrs = attrs.transform_keys do |key|
-                original = self.class.attribute_aliases[key.to_s]
-                original && key.is_a?(Symbol) ? original.to_sym : original || key
-              end
+              attrs = attrs.transform_keys { |key| self.class.attribute_aliases[key.to_s] || key.to_s }
             end
 
             if positional
               args[0] = attrs
               kwargs = {}
-            else
+            elsif args.empty?
               kwargs = attrs
             end
 

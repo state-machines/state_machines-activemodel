@@ -69,6 +69,26 @@ class MachineInitializationCompatibilityTest < BaseTestCase
     assert_equal 'idling', @model.new({ 'status' => 'idling' }).state
   end
 
+  def test_should_pass_attributes_to_the_superclass_with_string_keys
+    superclass = new_plain_model do
+      include ActiveModel::Attributes
+      extend ActiveModel::Translation
+
+      attribute :state, :string
+      attr_reader :received
+
+      def initialize(attributes = {})
+        super()
+        @received = attributes
+      end
+    end
+    model = Class.new(superclass)
+    StateMachines::Machine.new(model, initial: :parked, integration: :active_model)
+
+    assert_equal({ 'name' => 'a' }, model.new(name: 'a').received)
+    assert_equal({ 'name' => 'a' }, model.new({ name: 'a' }).received)
+  end
+
   def test_should_pass_other_arguments_to_the_superclass
     record = new_model_with_custom_initializer.new('Mini', 4, plate: 'KA-01') { :block }
 
