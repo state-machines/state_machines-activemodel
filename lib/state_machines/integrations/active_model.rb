@@ -353,22 +353,24 @@ module StateMachines
 
       def define_state_initializer
         define_helper :instance, <<-END_EVAL, __FILE__, __LINE__ + 1
-          def initialize(params = nil, **kwargs)
-            # Support both positional hash and keyword arguments
-            attrs = params.nil? ? kwargs : params
-          #{'  '}
-            attrs.transform_keys! do |key|
-              self.class.attribute_aliases[key.to_s] || key.to_s
-            end if self.class.respond_to?(:attribute_aliases)
+          def initialize(*args, **kwargs)
+            args.clear if args == [nil]
+            # An attributes hash takes precedence over keywords
+            positional = args.first.respond_to?(:transform_keys)
+            attrs = positional ? args.first : kwargs
 
-            # Call super with the appropriate arguments based on what we received
-            self.class.state_machines.initialize_states(self, {}, attrs) do
-              if params
-                super(params)
-              else
-                super(**kwargs)
-              end
+            if self.class.respond_to?(:attribute_aliases)
+              attrs = attrs.transform_keys { |key| self.class.attribute_aliases[key.to_s] || key.to_s }
             end
+
+            if positional
+              args[0] = attrs
+              kwargs = {}
+            elsif args.empty?
+              kwargs = attrs
+            end
+
+            self.class.state_machines.initialize_states(self, {}, attrs) { super(*args, **kwargs) }
           end
         END_EVAL
       end
