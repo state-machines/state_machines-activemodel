@@ -54,4 +54,53 @@ class MachineInitializationCompatibilityTest < BaseTestCase
     record = @model.new({}, state: 'idling')
     assert_equal 'parked', record.state # Empty hash takes precedence
   end
+
+  def test_should_not_modify_the_given_hash
+    @model.class_eval { alias_attribute :status, :state }
+    attributes = { status: 'idling' }.freeze
+
+    assert_equal 'idling', @model.new(attributes).state
+    assert_equal({ status: 'idling' }, attributes)
+  end
+
+  def test_should_accept_string_keys_of_aliases
+    @model.class_eval { alias_attribute :status, :state }
+
+    assert_equal 'idling', @model.new({ 'status' => 'idling' }).state
+  end
+
+  def test_should_pass_other_arguments_to_the_superclass
+    record = new_model_with_custom_initializer.new('Mini', 4, plate: 'KA-01') { :block }
+
+    assert_equal ['Mini', 4, 'KA-01', :block], record.received
+    assert_equal 'parked', record.state
+  end
+
+  def test_should_keep_a_state_given_beside_other_arguments
+    record = new_model_with_custom_initializer.new('Mini', 4, plate: 'KA-01', state: 'idling')
+
+    assert_equal 'idling', record.state
+  end
+
+  private
+
+  def new_model_with_custom_initializer
+    superclass = new_plain_model do
+      include ActiveModel::Attributes
+      extend ActiveModel::Translation
+
+      attribute :state, :string
+      attr_reader :received
+
+      def initialize(name, wheels, plate:, state: nil)
+        super()
+        self.state = state
+        @received = [name, wheels, plate, (yield if block_given?)]
+      end
+    end
+
+    Class.new(superclass).tap do |model|
+      StateMachines::Machine.new(model, initial: :parked, integration: :active_model).state(:parked, :idling)
+    end
+  end
 end
